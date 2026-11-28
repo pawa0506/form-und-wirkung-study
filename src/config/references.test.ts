@@ -2,9 +2,10 @@ import { describe, expect, it } from "vitest";
 import { practiceStimulus, sculptureReferences, studyStimuli, validateStimulusManifest } from "./stimuli";
 
 describe("reference image manifest", () => {
-  it("shares two ordered references in each sculpture and keeps the primary database path", () => {
+  it("shares four ordered references in each sculpture and keeps the primary database path", () => {
     expect(validateStimulusManifest()).toEqual([]);
     for (const [id, paths] of Object.entries(sculptureReferences)) {
+      expect(paths).toHaveLength(4);
       const variants = studyStimuli.filter((stimulus) => stimulus.sculptureId === id);
       expect(variants).toHaveLength(3);
       variants.forEach((stimulus) => {
@@ -16,9 +17,12 @@ describe("reference image manifest", () => {
   });
 
   it("rejects missing, reversed and inconsistent references", () => {
-    for (const paths of [undefined, ["a", "a"], ["other", "second"]]) {
+    const primary = studyStimuli[0].referenceImagePath;
+    for (const paths of [undefined, [primary, "second"], [primary, "a", "a", "b"],
+      [primary, "a", "b", ""], ["other", "second", "third", "fourth"],
+      [primary, "second", "third", "fourth"]]) {
       const changed = studyStimuli.map((stimulus, index) => index ? stimulus : {
-        ...stimulus, referenceImagePaths: paths as readonly [string, string] | undefined,
+        ...stimulus, referenceImagePaths: paths,
       });
       expect(validateStimulusManifest(changed).length).toBeGreaterThan(0);
     }

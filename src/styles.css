@@ -154,7 +154,7 @@ p { line-height: 1.65; }
 .reset-button:not(:disabled):hover { background: #3d4945; }
 .reset-button:disabled { opacity: .5; }
 .reference-card { height: clamp(320px, 55vh, 560px); min-height: 320px; margin: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; border: 1px solid var(--line); background: var(--paper-deep); }
-.reference-options { display: flex; gap: 4px; flex-shrink: 0; }
+.reference-options { display: flex; flex-wrap: wrap; gap: 4px; max-width: 100%; }
 .reference-zoom-shell { position: relative; min-height: 0; overflow: hidden; }
 .reference-zoom-frame { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: grab; }
 .reference-zoom-frame:active { cursor: grabbing; }

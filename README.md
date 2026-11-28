@@ -138,11 +138,17 @@ the next asset is created.
 
 ### Add or replace reference images
 
-Each sculpture folder contains exactly one reference file. Update the three
-entries in that sculpture block to the exact same `referenceImagePath`. The
-manifest validator and tests reject inconsistent paths. Images use `contain`,
-not crop, so the complete photograph stays visible. Replace the practice image
-independently; practice responses are never sent to Supabase.
+Each sculpture has four ordered reference photographs, configured centrally in
+`sculptureReferences` in `src/config/stimuli.ts`: `Bronzi1.jpeg`–`Bronzi4.jpeg`
+in `sculpture-01`, `Zerrissen1.jpeg`–`Zerrissen4.jpeg` in `sculpture-02`, and
+`Musi1.jpeg`–`Musi4.jpeg` in `sculpture-03`, under `public/assets/sculptures/`.
+All three variants share the same four images. The manifest validator rejects
+missing, duplicate or inconsistent reference paths. The database still stores
+only the first image as `referenceImagePath`; no database migration is needed.
+Participants select Ansicht 1–4 (View 1–4); each new trial starts at View 1.
+Switching resets only the photograph's zoom, preserving model view and answers.
+Images use `contain` at initial zoom so the complete photograph stays visible.
+The practice trial retains its single image and has no view selector.
 
 ## Randomization logic
 

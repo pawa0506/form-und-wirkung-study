@@ -5,10 +5,10 @@ import { getCopy } from "../config/copy";
 import { resolvePublicPath } from "../lib/paths";
 import type { Language } from "../types/study";
 
-export function ReferenceImage({ path, paths, language }: { path: string; paths?: readonly [string, string]; language: Language }) {
+export function ReferenceImage({ path, paths, language }: { path: string; paths?: readonly string[]; language: Language }) {
   const [selected, setSelected] = useState(0);
   const [failed, setFailed] = useState(false);
-  const images = paths ?? [path];
+  const images = paths?.length ? paths : [path];
   const t = getCopy(language);
   return (
     <figure className="reference-card">
@@ -19,11 +19,11 @@ export function ReferenceImage({ path, paths, language }: { path: string; paths?
           <button type="button" className="button button-ghost" onClick={() => setFailed(false)}>{t.retry}</button>
         </div>
       ) : (
-        <ZoomableReference key={images[selected]} language={language} src={resolvePublicPath(images[selected])} alt={paths ? `${t.reference} – ${language === "de" ? "Ansicht" : "View"} ${selected + 1}` : t.reference} onError={() => setFailed(true)} />
+        <ZoomableReference key={images[selected]} language={language} src={resolvePublicPath(images[selected])} alt={images.length > 1 ? `${t.reference} – ${language === "de" ? "Ansicht" : "View"} ${selected + 1}` : t.reference} onError={() => setFailed(true)} />
       )}
       <figcaption>
         <span>{t.reference}</span>
-        {paths ? (
+        {images.length > 1 ? (
           <div className="reference-options" role="group" aria-label={language === "de" ? "Referenzansicht auswählen" : "Choose reference view"}>
             {images.map((image, index) => (
               <button key={image} type="button" aria-pressed={selected === index}

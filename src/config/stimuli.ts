@@ -1,9 +1,9 @@
 import type { Stimulus } from "../types/study";
 
 export const sculptureReferences = {
-  "sculpture-01": ["/assets/sculptures/sculpture-01/HerbstBronzemannFull.jpg", "/assets/sculptures/sculpture-01/reference-2.jpeg"],
-  "sculpture-02": ["/assets/sculptures/sculpture-02/HerbstZerrissenheitFull.jpeg", "/assets/sculptures/sculpture-02/reference-2.jpeg"],
-  "sculpture-03": ["/assets/sculptures/sculpture-03/Stadtmusikanten.jpeg", "/assets/sculptures/sculpture-03/reference-2.jpeg"],
+  "sculpture-01": [1, 2, 3, 4].map((view) => `/assets/sculptures/sculpture-01/Bronzi${view}.jpeg`),
+  "sculpture-02": [1, 2, 3, 4].map((view) => `/assets/sculptures/sculpture-02/Zerrissen${view}.jpeg`),
+  "sculpture-03": [1, 2, 3, 4].map((view) => `/assets/sculptures/sculpture-03/Musi${view}.jpeg`),
 } as const;
 
 // Internal method labels are intentionally confined to configuration and admin UI.
@@ -20,8 +20,6 @@ export const studyStimuli: Stimulus[] = [
     referenceImagePath: sculptureReferences["sculpture-01"][0],
     referenceImagePaths: sculptureReferences["sculpture-01"],
     rendererType: "splat",
-    isPlaceholder: false,
-    placeholderShape: "figure",
     initialRotation: [Math.PI, 0, 0],
   },
   {
@@ -31,12 +29,10 @@ export const studyStimuli: Stimulus[] = [
     hiddenVariantId: "variant-b",
     hiddenVariantLabel: "Hunyuan3D 2.1",
     assetType: "glb",
-    assetPath: "/assets/sculptures/sculpture-01/variant-b/model.glb",
+    assetPath: "/assets/sculptures/sculpture-01/variant-b/HerbstBronzemann2.glb",
     referenceImagePath: sculptureReferences["sculpture-01"][0],
     referenceImagePaths: sculptureReferences["sculpture-01"],
     rendererType: "mesh",
-    isPlaceholder: true,
-    placeholderShape: "figure",
   },
   {
     id: "sculpture-01-variant-c",
@@ -44,14 +40,11 @@ export const studyStimuli: Stimulus[] = [
     sculptureNameInternal: "Bronzemann",
     hiddenVariantId: "variant-c",
     hiddenVariantLabel: "TRELLIS.2",
-    assetType: "obj",
-    assetPath: "/assets/sculptures/sculpture-01/variant-c/model.obj",
-    mtlPath: "/assets/sculptures/sculpture-01/variant-c/model.mtl",
+    assetType: "glb",
+    assetPath: "/assets/sculptures/sculpture-01/variant-c/BronziStimulus_Textured_00001_.glb",
     referenceImagePath: sculptureReferences["sculpture-01"][0],
     referenceImagePaths: sculptureReferences["sculpture-01"],
     rendererType: "mesh",
-    isPlaceholder: true,
-    placeholderShape: "figure",
   },
   {
     id: "sculpture-02-variant-a",
@@ -60,12 +53,11 @@ export const studyStimuli: Stimulus[] = [
     hiddenVariantId: "variant-a",
     hiddenVariantLabel: "Hunyuan3D 2.1",
     assetType: "glb",
-    assetPath: "/assets/sculptures/sculpture-02/variant-a/model.glb",
+    assetPath: "/assets/sculptures/sculpture-02/variant-a/HerbstZerrissenheit4.glb",
     referenceImagePath: sculptureReferences["sculpture-02"][0],
     referenceImagePaths: sculptureReferences["sculpture-02"],
     rendererType: "mesh",
-    isPlaceholder: true,
-    placeholderShape: "arch",
+    
   },
   {
     id: "sculpture-02-variant-b",
@@ -73,14 +65,12 @@ export const studyStimuli: Stimulus[] = [
     sculptureNameInternal: "InZerrissenheit",
     hiddenVariantId: "variant-b",
     hiddenVariantLabel: "TRELLIS.2",
-    assetType: "obj",
-    assetPath: "/assets/sculptures/sculpture-02/variant-b/model.obj",
-    mtlPath: "/assets/sculptures/sculpture-02/variant-b/model.mtl",
+    assetType: "glb",
+    assetPath: "/assets/sculptures/sculpture-02/variant-b/ZerrissenheitStimulus1_Textured_00001_.glb",
     referenceImagePath: sculptureReferences["sculpture-02"][0],
     referenceImagePaths: sculptureReferences["sculpture-02"],
     rendererType: "mesh",
-    isPlaceholder: true,
-    placeholderShape: "arch",
+   
   },
   {
     id: "sculpture-02-variant-c",
@@ -93,8 +83,6 @@ export const studyStimuli: Stimulus[] = [
     referenceImagePath: sculptureReferences["sculpture-02"][0],
     referenceImagePaths: sculptureReferences["sculpture-02"],
     rendererType: "splat",
-    isPlaceholder: false,
-    placeholderShape: "arch",
     initialRotation: [Math.PI, 0, 0],
   },
   {
@@ -103,14 +91,12 @@ export const studyStimuli: Stimulus[] = [
     sculptureNameInternal: "Stadtmusikanten",
     hiddenVariantId: "variant-a",
     hiddenVariantLabel: "TRELLIS.2",
-    assetType: "obj",
-    assetPath: "/assets/sculptures/sculpture-03/variant-a/model.obj",
-    mtlPath: "/assets/sculptures/sculpture-03/variant-a/model.mtl",
+    assetType: "glb",
+    assetPath: "/assets/sculptures/sculpture-03/variant-a/MusikantenStimulus_Textured_00001_.glb",
     referenceImagePath: sculptureReferences["sculpture-03"][0],
     referenceImagePaths: sculptureReferences["sculpture-03"],
     rendererType: "mesh",
-    isPlaceholder: true,
-    placeholderShape: "spire",
+    
   },
   {
     id: "sculpture-03-variant-b",
@@ -123,8 +109,6 @@ export const studyStimuli: Stimulus[] = [
     referenceImagePath: sculptureReferences["sculpture-03"][0],
     referenceImagePaths: sculptureReferences["sculpture-03"],
     rendererType: "splat",
-    isPlaceholder: false,
-    placeholderShape: "spire",
     initialRotation: [Math.PI, 0, 0],
   },
   {
@@ -138,8 +122,6 @@ export const studyStimuli: Stimulus[] = [
     referenceImagePath: sculptureReferences["sculpture-03"][0],
     referenceImagePaths: sculptureReferences["sculpture-03"],
     rendererType: "mesh",
-    isPlaceholder: true,
-    placeholderShape: "spire",
   },
 ];
 
@@ -177,14 +159,14 @@ export function validateStimulusManifest(stimuli: Stimulus[] = studyStimuli): st
 
   grouped.forEach((block, sculptureId) => {
     if (block.some((stimulus) => !stimulus.referenceImagePaths
-      || stimulus.referenceImagePaths.length !== 2
-      || new Set(stimulus.referenceImagePaths).size !== 2
+      || stimulus.referenceImagePaths.length !== 4
+      || new Set(stimulus.referenceImagePaths).size !== 4
       || stimulus.referenceImagePaths.some((path) => !path.trim())
       || stimulus.referenceImagePaths[0] !== stimulus.referenceImagePath)) {
-      errors.push(`${sculptureId} must have two distinct references with the primary image first.`);
+      errors.push(`${sculptureId} must have four distinct references with the primary image first.`);
     }
     if (new Set(block.map((stimulus) => JSON.stringify(stimulus.referenceImagePaths))).size !== 1) {
-      errors.push(`${sculptureId} must share both reference images across all variants.`);
+      errors.push(`${sculptureId} must share all four reference images across all variants.`);
     }
     if (block.length !== 3) errors.push(`${sculptureId} must contain exactly three variants.`);
     if (new Set(block.map((stimulus) => stimulus.hiddenVariantId)).size !== block.length) {

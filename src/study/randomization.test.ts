@@ -11,13 +11,16 @@ describe("stimulus manifest", () => {
     expect(likertItems.en).toHaveLength(8);
   });
 
-  it("keeps reconstruction methods internal and configures all supported adapters", () => {
+  it("keeps reconstruction methods internal and uses compatible renderer adapters", () => {
     expect(new Set(studyStimuli.map((stimulus) => stimulus.hiddenVariantLabel))).toEqual(new Set([
       "3D Gaussian Splatting",
       "Hunyuan3D 2.1",
       "TRELLIS.2",
     ]));
-    expect(new Set(studyStimuli.map((stimulus) => stimulus.assetType))).toEqual(new Set(["glb", "obj", "splat-ply"]));
+    for (const stimulus of studyStimuli) {
+      expect(["glb", "obj", "splat-ply"]).toContain(stimulus.assetType);
+      expect(stimulus.rendererType).toBe(stimulus.assetType === "splat-ply" ? "splat" : "mesh");
+    }
   });
 });
 
