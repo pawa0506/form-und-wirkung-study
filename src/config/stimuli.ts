@@ -20,7 +20,7 @@ export const studyStimuli: Stimulus[] = [
     referenceImagePath: sculptureReferences["sculpture-01"][0],
     referenceImagePaths: sculptureReferences["sculpture-01"],
     rendererType: "splat",
-    initialRotation: [Math.PI, 0, 0],
+    initialRotation: [Math.PI, (70 * Math.PI) / 180, 0],
   },
   {
     id: "sculpture-01-variant-b",
@@ -33,6 +33,7 @@ export const studyStimuli: Stimulus[] = [
     referenceImagePath: sculptureReferences["sculpture-01"][0],
     referenceImagePaths: sculptureReferences["sculpture-01"],
     rendererType: "mesh",
+    initialRotation: [0, (40 * Math.PI) / 180, 0],
   },
   {
     id: "sculpture-01-variant-c",
@@ -45,6 +46,7 @@ export const studyStimuli: Stimulus[] = [
     referenceImagePath: sculptureReferences["sculpture-01"][0],
     referenceImagePaths: sculptureReferences["sculpture-01"],
     rendererType: "mesh",
+    initialRotation: [0, (315 * Math.PI) / 180, 0],
   },
   {
     id: "sculpture-02-variant-a",
@@ -57,7 +59,7 @@ export const studyStimuli: Stimulus[] = [
     referenceImagePath: sculptureReferences["sculpture-02"][0],
     referenceImagePaths: sculptureReferences["sculpture-02"],
     rendererType: "mesh",
-    
+    initialRotation: [0, (25 * Math.PI) / 180, 0],
   },
   {
     id: "sculpture-02-variant-b",
@@ -70,7 +72,7 @@ export const studyStimuli: Stimulus[] = [
     referenceImagePath: sculptureReferences["sculpture-02"][0],
     referenceImagePaths: sculptureReferences["sculpture-02"],
     rendererType: "mesh",
-   initialRotation: [0, (3 * Math.PI) / 4, 0],
+   initialRotation: [0, (205 * Math.PI) / 180, 0],
    
   },
   {
@@ -84,7 +86,8 @@ export const studyStimuli: Stimulus[] = [
     referenceImagePath: sculptureReferences["sculpture-02"][0],
     referenceImagePaths: sculptureReferences["sculpture-02"],
     rendererType: "splat",
-    initialRotation: [Math.PI, 0, 0],
+    initialRotation: [Math.PI, (50 * Math.PI) / 180, 0],
+    
   },
   {
     id: "sculpture-03-variant-a",
@@ -97,6 +100,7 @@ export const studyStimuli: Stimulus[] = [
     referenceImagePath: sculptureReferences["sculpture-03"][0],
     referenceImagePaths: sculptureReferences["sculpture-03"],
     rendererType: "mesh",
+    initialRotation: [0, (270 * Math.PI) / 180, 0],
     
   },
   {
@@ -110,7 +114,7 @@ export const studyStimuli: Stimulus[] = [
     referenceImagePath: sculptureReferences["sculpture-03"][0],
     referenceImagePaths: sculptureReferences["sculpture-03"],
     rendererType: "splat",
-    initialRotation: [Math.PI, 0, 0],
+    initialRotation: [Math.PI, (140 * Math.PI) / 180, 0],
   },
   {
     id: "sculpture-03-variant-c",
