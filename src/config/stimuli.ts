@@ -70,6 +70,7 @@ export const studyStimuli: Stimulus[] = [
     referenceImagePath: sculptureReferences["sculpture-02"][0],
     referenceImagePaths: sculptureReferences["sculpture-02"],
     rendererType: "mesh",
+   initialRotation: [0, (3 * Math.PI) / 4, 0],
    
   },
   {
