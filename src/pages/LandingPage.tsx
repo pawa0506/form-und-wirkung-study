@@ -20,9 +20,9 @@ export function LandingPage({
         <section className="landing-copy">
           <span className="eyebrow">{t.studyLabel}</span>
           <h1>{language === "de" ? (
-            <>Wie nah kommt ein <em>3D-Modell</em> dem Original?</>
+            <>Wie nah kommt ein 3D-Modell dem Original?</>
           ) : (
-            <>How closely does a <em>3D model</em> match the original?</>
+            <>How closely does a 3D model match the original?</>
           )}</h1>
           <p className="landing-intro">
             {language === "de"
@@ -31,8 +31,8 @@ export function LandingPage({
           </p>
           <p className="landing-details">
             {language === "de"
-              ? "Sie untersuchen neun interaktive 3D-Modelle und bewerten sichtbare Form-, Farb-, Oberflächen- und Detailmerkmale. Die Dauer wird im Pilottest ermittelt. Die Teilnahme ist anonym und freiwillig; Sie können die Studie jederzeit durch Schließen des Fensters beenden."
-              : "You will inspect nine interactive 3D models and rate visible shape, color, surface, and detail characteristics. Duration will be established in the pilot study. Participation is anonymous and voluntary; you may stop at any time by closing the window."}
+              ? "Sie untersuchen neun interaktive 3D-Modelle und bewerten sichtbare Form-, Farb-, Oberflächen- und Detailmerkmale. Die Bearbeitung dauert etwa 15 Minuten. Die Teilnahme ist anonym und freiwillig; Sie können die Studie jederzeit durch Schließen des Fensters beenden."
+              : "You will inspect nine interactive 3D models and rate visible shape, color, surface, and detail characteristics. The duration is approximately 15 minutes. Participation is anonymous and voluntary; you may stop at any time by closing the window."}
           </p>
           <button type="button" className="button button-primary button-large" onClick={onContinue}>
             {t.start}<ArrowRight size={19} />
@@ -57,7 +57,13 @@ export function LandingPage({
           <div className="study-facts">
             <div><Eye size={19} /><span><strong>9</strong>{language === "de" ? "Modelle" : "models"}</span></div>
             <div><MousePointer2 size={19} /><span><strong>8</strong>{language === "de" ? "Aussagen je Modell" : "statements each"}</span></div>
-            <div><Clock3 size={19} /><span>{t.duration}</span></div>
+            <div>
+  <Clock3 size={19} />
+  <span>
+    <strong>ca. 15 Min.</strong>
+    {language === "de" ? "Bearbeitungszeit" : "estimated time"}
+  </span>
+</div>
           </div>
         </aside>
       </main>
