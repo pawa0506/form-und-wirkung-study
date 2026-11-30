@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { Rotate3D, RotateCcw, Search } from "lucide-react";
+import { Maximize, Minimize, Rotate3D, RotateCcw, Search } from "lucide-react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { getCopy } from "../config/copy";
 import type { Language, Stimulus } from "../types/study";
 import { loadStudyAsset, normalizeObject } from "./loaders";
+import { useViewerFullscreen } from "./useViewerFullscreen";
 
 interface StudyViewerProps {
   stimulus: Stimulus;
@@ -12,6 +13,10 @@ interface StudyViewerProps {
 }
 
 export function StudyViewer({ stimulus, language }: StudyViewerProps) {
+  const fullscreen = useViewerFullscreen();
+  const fullscreenLabel = fullscreen.active
+    ? (language === "de" ? "Vollbild verlassen" : "Exit fullscreen")
+    : (language === "de" ? "Vollbild" : "Fullscreen");
   const mountRef = useRef<HTMLDivElement>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
@@ -28,7 +33,9 @@ export function StudyViewer({ stimulus, language }: StudyViewerProps) {
     setStatus("loading");
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x2c2e2d);
+    scene.background = new THREE.Color(
+      getComputedStyle(mount).getPropertyValue("--model-background").trim() || "#8a8c8a",
+    );
 
     const camera = new THREE.PerspectiveCamera(42, 1, 0.01, 100);
     camera.position.set(0, 0.15, 4.15);
@@ -140,7 +147,7 @@ export function StudyViewer({ stimulus, language }: StudyViewerProps) {
   }, [stimulus, retryKey]);
 
   return (
-    <section className="viewer-shell" aria-label={t.model}>
+    <section ref={fullscreen.shellRef} className={`viewer-shell${fullscreen.expanded ? " viewer-expanded" : ""}`} aria-label={t.model}>
       <div ref={mountRef} className="viewer-canvas" />
 
       {status === "loading" && (
@@ -152,7 +159,7 @@ export function StudyViewer({ stimulus, language }: StudyViewerProps) {
       {status === "error" && (
         <div className="viewer-state viewer-error" role="alert">
           <span>{t.assetError}</span>
-          <button type="button" className="button button-ghost light" onClick={() => setRetryKey((key) => key + 1)}>
+          <button type="button" className="button button-secondary" onClick={() => setRetryKey((key) => key + 1)}>
             {t.retry}
           </button>
         </div>
@@ -163,6 +170,7 @@ export function StudyViewer({ stimulus, language }: StudyViewerProps) {
           <span><Rotate3D size={16} /> {t.rotateHint}</span>
           <span><Search size={16} /> {t.zoomHint}</span>
         </div>
+        <div className="viewer-actions">
         <button
           type="button"
           className="reset-button"
@@ -171,6 +179,12 @@ export function StudyViewer({ stimulus, language }: StudyViewerProps) {
         >
           <RotateCcw size={16} /> {t.reset}
         </button>
+        <button ref={fullscreen.buttonRef} type="button" className="reset-button fullscreen-button"
+          onClick={() => void fullscreen.toggle()} title={fullscreenLabel}
+          aria-label={fullscreenLabel} aria-pressed={fullscreen.active}>
+          {fullscreen.active ? <Minimize size={21} aria-hidden="true" /> : <Maximize size={21} aria-hidden="true" />}
+        </button>
+        </div>
       </div>
     </section>
   );

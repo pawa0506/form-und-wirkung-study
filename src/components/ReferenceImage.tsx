@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ZoomableReference } from "./ZoomableReference";
-import { ImageOff } from "lucide-react";
+import { ChevronLeft, ChevronRight, ImageOff } from "lucide-react";
 import { getCopy } from "../config/copy";
 import { resolvePublicPath } from "../lib/paths";
 import type { Language } from "../types/study";
@@ -10,8 +10,12 @@ export function ReferenceImage({ path, paths, language }: { path: string; paths?
   const [failed, setFailed] = useState(false);
   const images = paths?.length ? paths : [path];
   const t = getCopy(language);
+  function changeView(direction: number) {
+    setSelected((index) => (index + direction + images.length) % images.length);
+    setFailed(false);
+  }
   return (
-    <figure className="reference-card">
+    <figure className="reference-card" aria-label={t.reference}>
       {failed ? (
         <div className="reference-fallback" role="alert">
           <ImageOff size={24} />
@@ -21,19 +25,21 @@ export function ReferenceImage({ path, paths, language }: { path: string; paths?
       ) : (
         <ZoomableReference key={images[selected]} language={language} src={resolvePublicPath(images[selected])} alt={images.length > 1 ? `${t.reference} – ${language === "de" ? "Ansicht" : "View"} ${selected + 1}` : t.reference} onError={() => setFailed(true)} />
       )}
-      <figcaption>
-        <span>{t.reference}</span>
-        {images.length > 1 ? (
+        {images.length > 1 && (
           <div className="reference-options" role="group" aria-label={language === "de" ? "Referenzansicht auswählen" : "Choose reference view"}>
-            {images.map((image, index) => (
-              <button key={image} type="button" aria-pressed={selected === index}
-                onClick={() => { setSelected(index); setFailed(false); }}>
-                {language === "de" ? "Ansicht" : "View"} {index + 1}
-              </button>
-            ))}
+            <button type="button" aria-label={language === "de" ? "Vorherige Ansicht" : "Previous view"}
+              onClick={() => changeView(-1)}>
+              <ChevronLeft size={22} aria-hidden="true" />
+            </button>
+            <span className="reference-counter" role="status" aria-live="polite" aria-atomic="true">
+              {language === "de" ? "Ansicht " : "View "}{selected + 1} / {images.length}
+            </span>
+            <button type="button" aria-label={language === "de" ? "Nächste Ansicht" : "Next view"}
+              onClick={() => changeView(1)}>
+              <ChevronRight size={22} aria-hidden="true" />
+            </button>
           </div>
-        ) : <span>{language === "de" ? "Fotografie" : "Photograph"}</span>}
-      </figcaption>
+        )}
     </figure>
   );
 }

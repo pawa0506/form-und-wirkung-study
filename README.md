@@ -152,6 +152,17 @@ The practice trial retains its single image and has no view selector.
 
 ## Randomization logic
 
+The model viewer has a fullscreen toggle beside Reset (German/English labels).
+It uses the browser Fullscreen API, with a viewport-filling fallback when the
+API is unavailable or rejected (for example on mobile browsers). Browser chrome
+may remain visible in the fallback. Exit using the same icon or Escape.
+The canvas stays mounted, preserving camera position and questionnaire answers.
+Fullscreen temporarily shows only the model; exit to return to references and
+ratings. The existing comparison layout is unchanged outside fullscreen.
+
+Button corners and hover colors are controlled by `--button-radius` and
+`--button-hover` in `src/styles.css`.
+
 After active consent, `createTrialOrder` performs two Fisher–Yates shuffles:
 
 1. group the manifest into the three sculpture blocks and shuffle those blocks;

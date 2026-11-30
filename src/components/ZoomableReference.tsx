@@ -1,4 +1,6 @@
 import { useEffect, useRef } from "react";
+import { Move, RotateCcw, Search } from "lucide-react";
+import { getCopy } from "../config/copy";
 import type { Language } from "../types/study";
 
 export function ZoomableReference({ src, alt, language, onError }: {
@@ -7,7 +9,6 @@ export function ZoomableReference({ src, alt, language, onError }: {
   const frame = useRef<HTMLDivElement>(null);
   const image = useRef<HTMLImageElement>(null);
   const reset = useRef(() => {});
-  const zoom = useRef((_factor: number) => {});
 
   useEffect(() => {
     const element = frame.current!;
@@ -27,7 +28,6 @@ export function ZoomableReference({ src, alt, language, onError }: {
       scale = next;
       paint();
     };
-    zoom.current = applyZoom;
     reset.current = () => { scale = 1; x = 0; y = 0; paint(); };
     const wheel = (event: WheelEvent) => {
       event.preventDefault();
@@ -88,10 +88,13 @@ export function ZoomableReference({ src, alt, language, onError }: {
       <img ref={image} src={src} alt={alt} draggable={false} onError={onError} />
     </div>
     <div className="reference-zoom-tools">
-      <span>{language === "de" ? "Scrollen oder Pinch zum Zoomen · Ziehen zum Verschieben" : "Scroll or pinch to zoom · Drag to move"}</span>
-      <button type="button" onClick={() => zoom.current(1.25)} aria-label={language === "de" ? "Referenzbild vergrößern" : "Zoom in reference"}>+</button>
-      <button type="button" onClick={() => zoom.current(.8)} aria-label={language === "de" ? "Referenzbild verkleinern" : "Zoom out reference"}>−</button>
-      <button type="button" onClick={() => reset.current()}>{language === "de" ? "Zurücksetzen" : "Reset"}</button>
+      <div className="viewer-hints reference-hints">
+        <span><Move size={16} aria-hidden="true" />{language === "de" ? "Ziehen zum Verschieben" : "Drag to move"}</span>
+        <span><Search size={16} aria-hidden="true" />{language === "de" ? "Scrollen oder Pinch zum Zoomen" : "Scroll or pinch to zoom"}</span>
+      </div>
+      <button type="button" className="reset-button" onClick={() => reset.current()}>
+        <RotateCcw size={16} aria-hidden="true" /> {getCopy(language).reset}
+      </button>
     </div>
   </div>;
 }

@@ -50,7 +50,6 @@ export function LikertForm({ language, stimulusId, onSubmit, submitLabel }: Like
     <form className="rating-form" onSubmit={submit} noValidate aria-label={language === "de" ? "Fragebogen zum aktuellen Modell" : "Questionnaire for the current model"}>
       <div className="rating-heading">
         <div>
-          <span className="eyebrow">{language === "de" ? "Ihre Einschätzung" : "Your assessment"}</span>
           <h2>{language === "de" ? "Wie beurteilen Sie dieses Modell?" : "How do you rate this model?"}</h2>
         </div>
         <div className="scale-key" aria-hidden="true">
@@ -110,7 +109,7 @@ export function LikertForm({ language, stimulusId, onSubmit, submitLabel }: Like
 
       <div className="rating-footer">
         <div className="validation-message" aria-live="polite">
-          {attempted && !complete && <span>{t.requiredHint}</span>}
+          {attempted && !complete && <span className="error-text">{t.requiredHint}</span>}
           {submitting && <span>{t.saving}</span>}
           {error && <span className="error-text">{error}</span>}
         </div>
