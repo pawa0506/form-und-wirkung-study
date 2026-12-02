@@ -8,6 +8,7 @@ import { getCopy } from "../config/copy";
 import type { Language, Stimulus } from "../types/study";
 import { loadStudyAsset, normalizeObject } from "./loaders";
 import { useViewerFullscreen } from "./useViewerFullscreen";
+import { createStudyLighting } from "./studyLighting";
 
 interface StudyViewerProps {
   stimulus: Stimulus;
@@ -51,8 +52,6 @@ export function StudyViewer({ stimulus, language }: StudyViewerProps) {
     const mobileLike = window.matchMedia("(pointer: coarse)").matches;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, mobileLike ? 1.35 : 1.8));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
     renderer.domElement.setAttribute("aria-label", t.model);
     renderer.domElement.style.touchAction = "none";
     const handleContextLost = (event: Event) => {
@@ -80,20 +79,8 @@ export function StudyViewer({ stimulus, language }: StudyViewerProps) {
     controls.saveState();
     controlsRef.current = controls;
 
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.8);
-    keyLight.position.set(3.2, 4.5, 4.3);
-    const fillLight = new THREE.DirectionalLight(0xffffff, 1.25);
-    fillLight.position.set(-4, 1.5, 2.5);
-    const rimLight = new THREE.DirectionalLight(0xffffff, 0.9);
-    rimLight.position.set(1, 3, -4);
-    const ambient = new THREE.HemisphereLight(0xffffff, 0x444444, 1.3);
-    // Orbit the lighting with the camera, preserving the initial illumination.
-    // Rotate around the subject rather than translating with camera zoom.
-    const lighting = new THREE.Group();
-    lighting.add(keyLight, fillLight, rimLight, ambient,
-      keyLight.target, fillLight.target, rimLight.target);
-    const initialCameraRotationInverse = camera.quaternion.clone().invert();
-    scene.add(lighting);
+    const lighting = createStudyLighting(renderer, scene,
+      stimulus.rendererType === "splat" && !stimulus.isPlaceholder);
 
     let disposed = false;
     let frame = 0;
@@ -112,8 +99,6 @@ export function StudyViewer({ stimulus, language }: StudyViewerProps) {
 
     const animate = () => {
       controls.update();
-      lighting.position.copy(controls.target);
-      lighting.quaternion.copy(camera.quaternion).multiply(initialCameraRotationInverse);
       if (!document.hidden) renderer.render(scene, camera);
       frame = requestAnimationFrame(animate);
     };
@@ -147,6 +132,7 @@ export function StudyViewer({ stimulus, language }: StudyViewerProps) {
       controls.dispose();
       controlsRef.current = null;
       cleanupAsset?.();
+      lighting.dispose();
       scene.clear();
       renderer.domElement.removeEventListener("webglcontextlost", handleContextLost);
       renderer.dispose();
