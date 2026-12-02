@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { Maximize, Minimize, Rotate3D, RotateCcw, Search } from "lucide-react";
+import { Rotate3D, RotateCcw, Search } from "lucide-react";
+import { FullscreenButton } from "../components/FullscreenButton";
+import type { AssetProgress } from "./progress";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { getCopy } from "../config/copy";
@@ -14,9 +16,7 @@ interface StudyViewerProps {
 
 export function StudyViewer({ stimulus, language }: StudyViewerProps) {
   const fullscreen = useViewerFullscreen();
-  const fullscreenLabel = fullscreen.active
-    ? (language === "de" ? "Vollbild verlassen" : "Exit fullscreen")
-    : (language === "de" ? "Vollbild" : "Fullscreen");
+  const [progress, setProgress] = useState<AssetProgress>({ phase: "download" });
   const mountRef = useRef<HTMLDivElement>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
@@ -31,6 +31,7 @@ export function StudyViewer({ stimulus, language }: StudyViewerProps) {
     const mount = mountRef.current;
     if (!mount) return;
     setStatus("loading");
+    setProgress({ phase: "download" });
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(
@@ -86,7 +87,13 @@ export function StudyViewer({ stimulus, language }: StudyViewerProps) {
     const rimLight = new THREE.DirectionalLight(0xffffff, 0.9);
     rimLight.position.set(1, 3, -4);
     const ambient = new THREE.HemisphereLight(0xffffff, 0x444444, 1.3);
-    scene.add(keyLight, fillLight, rimLight, ambient);
+    // Orbit the lighting with the camera, preserving the initial illumination.
+    // Rotate around the subject rather than translating with camera zoom.
+    const lighting = new THREE.Group();
+    lighting.add(keyLight, fillLight, rimLight, ambient,
+      keyLight.target, fillLight.target, rimLight.target);
+    const initialCameraRotationInverse = camera.quaternion.clone().invert();
+    scene.add(lighting);
 
     let disposed = false;
     let frame = 0;
@@ -105,12 +112,14 @@ export function StudyViewer({ stimulus, language }: StudyViewerProps) {
 
     const animate = () => {
       controls.update();
+      lighting.position.copy(controls.target);
+      lighting.quaternion.copy(camera.quaternion).multiply(initialCameraRotationInverse);
       if (!document.hidden) renderer.render(scene, camera);
       frame = requestAnimationFrame(animate);
     };
     animate();
 
-    loadStudyAsset(stimulus, renderer, scene)
+    loadStudyAsset(stimulus, renderer, scene, (update) => { if (!disposed) setProgress(update); })
       .then((asset) => {
         if (disposed) {
           asset.dispose();
@@ -153,7 +162,12 @@ export function StudyViewer({ stimulus, language }: StudyViewerProps) {
       {status === "loading" && (
         <div className="viewer-state" role="status">
           <span className="loader-orbit" />
-          <span>{t.loading}</span>
+          <span>{progress.phase === "preparing" ? t.preparing : t.loading}</span>
+          {progress.phase === "download" && progress.percent !== undefined && <div className="model-progress">
+            <progress max={100} value={progress.percent} aria-label={t.loading} />
+            <span>{progress.percent} %</span>
+            {progress.remainingSeconds !== undefined && <span>{t.remaining(progress.remainingSeconds)}</span>}
+          </div>}
         </div>
       )}
       {status === "error" && (
@@ -174,16 +188,14 @@ export function StudyViewer({ stimulus, language }: StudyViewerProps) {
         <button
           type="button"
           className="reset-button"
+          aria-label={t.reset}
+          title={t.reset}
           onClick={() => controlsRef.current?.reset()}
           disabled={status !== "ready"}
         >
           <RotateCcw size={16} /> {t.reset}
         </button>
-        <button ref={fullscreen.buttonRef} type="button" className="reset-button fullscreen-button"
-          onClick={() => void fullscreen.toggle()} title={fullscreenLabel}
-          aria-label={fullscreenLabel} aria-pressed={fullscreen.active}>
-          {fullscreen.active ? <Minimize size={21} aria-hidden="true" /> : <Maximize size={21} aria-hidden="true" />}
-        </button>
+        <FullscreenButton fullscreen={fullscreen} language={language} />
         </div>
       </div>
     </section>

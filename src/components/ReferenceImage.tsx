@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useViewerFullscreen } from "../viewer/useViewerFullscreen";
+import { FullscreenButton } from "./FullscreenButton";
 import { ZoomableReference } from "./ZoomableReference";
 import { ChevronLeft, ChevronRight, ImageOff } from "lucide-react";
 import { getCopy } from "../config/copy";
@@ -10,36 +12,47 @@ export function ReferenceImage({ path, paths, language }: { path: string; paths?
   const [failed, setFailed] = useState(false);
   const images = paths?.length ? paths : [path];
   const t = getCopy(language);
+  const fullscreen = useViewerFullscreen();
+  const [counterVisible, setCounterVisible] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  function showCounter() {
+    setCounterVisible(true);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setCounterVisible(false), 3000);
+  }
+  useEffect(() => () => clearTimeout(timer.current), []);
   function changeView(direction: number) {
     setSelected((index) => (index + direction + images.length) % images.length);
     setFailed(false);
+    showCounter();
   }
   return (
-    <figure className="reference-card" aria-label={t.reference}>
+    <figure ref={fullscreen.shellRef} className={`reference-card${fullscreen.expanded ? " viewer-expanded" : ""}`} aria-label={t.reference}>
       {failed ? (
         <div className="reference-fallback" role="alert">
           <ImageOff size={24} />
-          <span>{language === "de" ? "Referenzbild nicht verfügbar" : "Reference image unavailable"}</span>
+          <span>{t.referenceError}</span>
           <button type="button" className="button button-ghost" onClick={() => setFailed(false)}>{t.retry}</button>
         </div>
       ) : (
-        <ZoomableReference key={images[selected]} language={language} src={resolvePublicPath(images[selected])} alt={images.length > 1 ? `${t.reference} – ${language === "de" ? "Ansicht" : "View"} ${selected + 1}` : t.reference} onError={() => setFailed(true)} />
+        <ZoomableReference key={images[selected]} language={language} src={resolvePublicPath(images[selected])} alt={images.length > 1 ? `${t.reference} – ${t.view} ${selected + 1}` : t.reference} onError={() => setFailed(true)} fullscreenButton={<FullscreenButton fullscreen={fullscreen} language={language} />} />
       )}
         {images.length > 1 && (
-          <div className="reference-options" role="group" aria-label={language === "de" ? "Referenzansicht auswählen" : "Choose reference view"}>
-            <button type="button" aria-label={language === "de" ? "Vorherige Ansicht" : "Previous view"}
+          <div className="reference-options" role="group" aria-label={t.chooseView}>
+            <button type="button" aria-label={t.previousView}
               onClick={() => changeView(-1)}>
               <ChevronLeft size={22} aria-hidden="true" />
             </button>
-            <span className="reference-counter" role="status" aria-live="polite" aria-atomic="true">
-              {language === "de" ? "Ansicht " : "View "}{selected + 1} / {images.length}
+            <span className={`reference-counter${counterVisible ? "" : " counter-hidden"}`} role="status" aria-live="polite" aria-atomic="true">
+              {t.view} {selected + 1} / {images.length}
             </span>
-            <button type="button" aria-label={language === "de" ? "Nächste Ansicht" : "Next view"}
+            <button type="button" aria-label={t.nextView}
               onClick={() => changeView(1)}>
               <ChevronRight size={22} aria-hidden="true" />
             </button>
           </div>
         )}
+      {failed && <div className="reference-error-fullscreen"><FullscreenButton fullscreen={fullscreen} language={language} /></div>}
     </figure>
   );
 }

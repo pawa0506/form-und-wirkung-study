@@ -4,6 +4,7 @@ import { MTLLoader } from "three/examples/jsm/loaders/MTLLoader.js";
 import { OBJLoader } from "three/examples/jsm/loaders/OBJLoader.js";
 import type { Stimulus } from "../types/study";
 import { resolvePublicPath } from "../lib/paths";
+import { createProgressReporter, type AssetProgress } from "./progress";
 
 export interface LoadedAsset {
   object: THREE.Object3D;
@@ -87,9 +88,9 @@ function createPlaceholder(stimulus: Stimulus): THREE.Object3D {
   return group;
 }
 
-function loadGlb(path: string): Promise<THREE.Object3D> {
+function loadGlb(path: string, onProgress?: (event: ProgressEvent) => void): Promise<THREE.Object3D> {
   return new Promise((resolve, reject) => {
-    new GLTFLoader().load(path, (gltf) => resolve(gltf.scene), undefined, reject);
+    new GLTFLoader().load(path, (gltf) => resolve(gltf.scene), onProgress, reject);
   });
 }
 
@@ -112,14 +113,15 @@ async function loadObj(stimulus: Stimulus): Promise<THREE.Object3D> {
 }
 
 interface RendererAdapter {
-  load: (stimulus: Stimulus, renderer: THREE.WebGLRenderer, scene: THREE.Scene) => Promise<LoadedAsset>;
+  load: (stimulus: Stimulus, renderer: THREE.WebGLRenderer, scene: THREE.Scene, report: (progress: AssetProgress) => void) => Promise<LoadedAsset>;
 }
 
 const MeshRenderer: RendererAdapter = {
-  async load(stimulus) {
+  async load(stimulus, _renderer, _scene, report) {
     const content = stimulus.assetType === "glb"
-      ? await loadGlb(resolvePublicPath(stimulus.assetPath))
+      ? await loadGlb(resolvePublicPath(stimulus.assetPath), createProgressReporter(report))
       : await loadObj(stimulus);
+    report({ phase: "preparing" });
     const object = new THREE.Group();
     object.add(content);
     return {
@@ -131,7 +133,7 @@ const MeshRenderer: RendererAdapter = {
 };
 
 const SplatRenderer: RendererAdapter = {
-  async load(stimulus, renderer, scene) {
+  async load(stimulus, renderer, scene, report) {
     if (!renderer.capabilities.isWebGL2) {
       throw new Error("Gaussian splats require WebGL 2.");
     }
@@ -140,6 +142,7 @@ const SplatRenderer: RendererAdapter = {
     const sparkRenderer = new SparkRenderer({ renderer });
     const splatMesh = new SplatMesh({
       url: resolvePublicPath(stimulus.assetPath),
+      onProgress: createProgressReporter(report),
     });
 
     const object = new THREE.Group();
@@ -150,6 +153,7 @@ const SplatRenderer: RendererAdapter = {
 
     try {
       await splatMesh.initialized;
+      report({ phase: "preparing" });
 
       let attempts = 0;
 
@@ -206,6 +210,7 @@ export async function loadStudyAsset(
   stimulus: Stimulus,
   renderer: THREE.WebGLRenderer,
   scene: THREE.Scene,
+  report: (progress: AssetProgress) => void = () => {},
 ): Promise<LoadedAsset> {
   if (stimulus.isPlaceholder) {
     const object = createPlaceholder(stimulus);
@@ -217,7 +222,7 @@ export async function loadStudyAsset(
   }
 
   return (stimulus.rendererType === "splat" ? SplatRenderer : MeshRenderer)
-    .load(stimulus, renderer, scene);
+    .load(stimulus, renderer, scene, report);
 }
 
 export function normalizeObject(

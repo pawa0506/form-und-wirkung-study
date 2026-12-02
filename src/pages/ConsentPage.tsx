@@ -49,7 +49,7 @@ export function ConsentPage({
         </label>
         {error && <p className="form-error" role="alert">{error}</p>}
         <div className="consent-actions">
-          <button type="button" className="button button-secondary" onClick={onDecline} disabled={busy}>{language === "de" ? "Nicht teilnehmen" : "Do not participate"}</button>
+          <button type="button" className="button button-secondary button-decline" onClick={onDecline} disabled={busy}>{language === "de" ? "Nicht teilnehmen" : "Do not participate"}</button>
           <button type="button" className="button button-primary" onClick={onConsent} disabled={!checked || busy}>
             {busy ? (language === "de" ? "Wird vorbereitet …" : "Preparing …") : (language === "de" ? "Einwilligen und fortfahren" : "Consent and continue")}
             {!busy && <ArrowRight size={18} />}

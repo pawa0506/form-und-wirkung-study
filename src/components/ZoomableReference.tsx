@@ -1,10 +1,10 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Move, RotateCcw, Search } from "lucide-react";
 import { getCopy } from "../config/copy";
 import type { Language } from "../types/study";
 
-export function ZoomableReference({ src, alt, language, onError }: {
-  src: string; alt: string; language: Language; onError: () => void;
+export function ZoomableReference({ src, alt, language, onError, fullscreenButton }: {
+  src: string; alt: string; language: Language; onError: () => void; fullscreenButton?: ReactNode;
 }) {
   const frame = useRef<HTMLDivElement>(null);
   const image = useRef<HTMLImageElement>(null);
@@ -89,12 +89,12 @@ export function ZoomableReference({ src, alt, language, onError }: {
     </div>
     <div className="reference-zoom-tools">
       <div className="viewer-hints reference-hints">
-        <span><Move size={16} aria-hidden="true" />{language === "de" ? "Ziehen zum Verschieben" : "Drag to move"}</span>
-        <span><Search size={16} aria-hidden="true" />{language === "de" ? "Scrollen oder Pinch zum Zoomen" : "Scroll or pinch to zoom"}</span>
+        <span><Move size={16} aria-hidden="true" />{getCopy(language).moveHint}</span>
+        <span><Search size={16} aria-hidden="true" />{getCopy(language).zoomHint}</span>
       </div>
-      <button type="button" className="reset-button" onClick={() => reset.current()}>
+      <div className="viewer-actions"><button type="button" className="reset-button" aria-label={getCopy(language).reset} title={getCopy(language).reset} onClick={() => reset.current()}>
         <RotateCcw size={16} aria-hidden="true" /> {getCopy(language).reset}
-      </button>
+      </button>{fullscreenButton}</div>
     </div>
   </div>;
 }
