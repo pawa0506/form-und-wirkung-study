@@ -6,7 +6,7 @@ export default defineConfig(({ mode }) => {
   const rawBase = env.VITE_BASE_PATH || "/";
   const base = rawBase === "/" ? "/" : `/${rawBase.replace(/^\/+|\/+$/g, "")}/`;
   const siteUrl = (env.VITE_SITE_URL || "http://localhost:5173").replace(/\/$/, "");
-  const ogImage = `${siteUrl}${base}og.png`;
+  const ogImage = `${siteUrl}${base}og.png?v=20261203`;
   return {
     plugins: [
       react(),
